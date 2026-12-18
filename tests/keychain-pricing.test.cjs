@@ -152,3 +152,46 @@ nodes.quoteExtraHours.value='0'; nodes.packageSelect.dispatch();
 assert.equal(nodes.addonEnclosure.checked,false);
 assert.equal(nodes.quoteTotal.textContent,'₱7,999');
 console.log('PASS: 360 finder, 3–6 hours, enclosure, inquiry fields, and no enclosure charge after switching packages.');
+
+// V4.13: compare all bookable prices and extra-hour totals with the public catalogue.
+const catalogue = [
+ ['Photobooth 4R',2999,1000],['Photobooth Strip',3499,1000],
+ ['Photobooth Dedication',3499,1000],['Photobooth Polaroid',3999,1500],
+ ['Signature Booth',4999,1500],['Photoman Unlimited',4999,1500],
+ ['Photoman Premium',7499,2000],['360 Package',14999,3000],
+ ['Studio Promo',9999,2000],['Keychain Photobooth',7999,3000],
+ ['Trading Card Photobooth',12999,2000],['AI Photobooth',24999,5000]
+];
+const fmt=n=>'₱'+n.toLocaleString('en-PH');
+const cards=[...html.matchAll(/<article class="price-card[^"]*">[\s\S]*?<\/article>/g)].map(m=>m[0]);
+assert.equal(cards.length,catalogue.length);
+for(const [id,base,extra] of catalogue){
+ const item=vm.runInContext('posePackageById.get('+JSON.stringify(id)+')',ctx);
+ assert.equal(item.price,base); assert.equal(item.extraHourRate,extra);
+ const card=cards.find(c=>c.includes('data-package="'+id+'"'));
+ assert.ok(card,id+' pricing card'); assert.ok(card.includes('<p class="price">'+fmt(base)+'</p>'));
+ assert.ok(card.includes('+'+fmt(extra)),id+' extension');
+ nodes.packageSelect.value=id;
+ for(const opt of ['addonProjector','addonEnclosure','addonMagnets','addonStandardMagnet','addonVideoGuestbook','addonPhotography']) nodes[opt].checked=false;
+ nodes.quoteSignatureFormat.value='4R'; nodes.quoteSignatureLayouts.value='0';
+ nodes.quoteExtraHours.value='0'; nodes.packageSelect.dispatch();
+ assert.equal(nodes.quoteTotal.textContent,fmt(base),id);
+ nodes.quoteExtraHours.value='1'; nodes.quoteExtraHours.dispatch();
+ assert.equal(nodes.quoteTotal.textContent,fmt(base+extra),id+' extension');
+}
+nodes.packageSelect.value='Signature Booth'; nodes.quoteExtraHours.value='1'; nodes.quoteSignatureFormat.value='4R'; nodes.packageSelect.dispatch();
+nodes.addonStandardMagnet.checked=true; nodes.addonStandardMagnet.dispatch();
+assert.equal(nodes.quoteTotal.textContent,'₱7,999');
+nodes.quoteSignatureFormat.value='Polaroid'; nodes.quoteSignatureFormat.dispatch();
+assert.equal(nodes.quoteTotal.textContent,'₱9,999');
+nodes.quoteSignatureLayouts.value='2'; nodes.quoteSignatureLayouts.dispatch();
+assert.equal(nodes.quoteTotal.textContent,'₱10,999');
+nodes.packageSelect.value='Studio Promo'; nodes.packageSelect.dispatch();
+assert.equal(nodes.quoteTotal.textContent,'₱12,999');
+assert.match(nodes.quoteHourRate.textContent,/₱2,000/);
+nodes.packageSelect.value='Photobooth Dedication'; nodes.quoteExtraHours.value='0'; nodes.addonStandardMagnet.checked=false; nodes.packageSelect.dispatch();
+assert.equal(nodes.quoteTotal.textContent,'₱3,499');
+nodes.addonStandardMagnet.checked=true; nodes.addonStandardMagnet.dispatch();
+assert.equal(nodes.quoteTotal.textContent,'₱4,499');
+assert.match(html,/1 regular photo strip \+ 1 message strip/);
+console.log('PASS: all 12 public prices and extensions, Signature magnets and extra layouts, Studio extension and magnet, Dedication optional magnet.');

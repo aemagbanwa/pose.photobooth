@@ -68,7 +68,7 @@ const POSE_PACKAGES = [
   ['360 Package', '360 Video Booth', 14999, 3000, '360 Video Booth · 3 hours · ₱14,999'],
   ['Keychain Photobooth', 'Keychain Photobooth', 7999, 3000, 'Keychain Photobooth · ₱7,999'],
   ['Trading Card Photobooth', 'Trading Card Photobooth', 12999, 2000, 'Trading Card Photobooth · 3 hours · Unlimited sessions · ₱12,999'],
-  ['Studio Promo', 'On-site Photo Studio', 9999, 1500, 'On-site Photo Studio · ₱9,999'],
+  ['Studio Promo', 'On-site Photo Studio', 9999, 2000, 'On-site Photo Studio · ₱9,999'],
   ['AI Photobooth', 'AI Photobooth', 24999, 5000, 'AI Photobooth · 3 hours · Unlimited AI sessions · ₱24,999'],
   ['Help Me Choose', 'Not sure yet', null, null, 'Help me choose a package']
 ].map(([id, category, price, extraHourRate, label]) => ({id, category, price, extraHourRate, label}));
