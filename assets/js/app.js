@@ -66,11 +66,10 @@ const POSE_PACKAGES = [
   ['Photoman Unlimited', 'Photoman', 4999, 1500, 'Photoman Unlimited · ₱4,999'],
   ['Photoman Premium', 'Photoman', 7499, 2000, 'Photoman Premium · ₱7,499'],
   ['360 Package', '360 Video Booth', 12000, 2000, '360 Video Booth · ₱12,000'],
-  ['Keychain Photobooth', 'Keychain Photobooth', 5499, 2000, 'Keychain Photobooth · ₱5,499'],
+  ['Keychain Photobooth', 'Keychain Photobooth', 7999, 3000, 'Keychain Photobooth · ₱7,999'],
   ['Trading Card Photobooth', 'Trading Card Photobooth', 9999, 2000, 'Trading Card Photobooth · ₱9,999'],
   ['Studio Promo', 'On-site Photo Studio', 9999, 1500, 'On-site Photo Studio · ₱9,999'],
-  ['AI Essential', 'AI Photobooth', 7499, null, 'AI Essential · 2 hours · Up to 75 AI portraits · ₱7,499'],
-  ['AI Premium', 'AI Photobooth', 9999, 2000, 'AI Premium · 3 hours · Up to 150 AI portraits · ₱9,999'],
+  ['AI Photobooth', 'AI Photobooth', 24999, 5000, 'AI Photobooth · 3 hours · Unlimited AI sessions · ₱24,999'],
   ['Help Me Choose', 'Not sure yet', null, null, 'Help me choose a package']
 ].map(([id, category, price, extraHourRate, label]) => ({id, category, price, extraHourRate, label}));
 const posePackageById = new Map(POSE_PACKAGES.map(p => [p.id, p]));
@@ -98,7 +97,7 @@ function populatePackages(category, selectedId = '') {
   packageSelect.dispatchEvent(new Event('change', {bubbles:true}));
 }
 function selectPosePackage(id) {
-  if (id === 'AI Photobooth') id = 'AI Essential'; // Legacy homepage links.
+  if (id === 'AI Premium') id = 'AI Photobooth'; // Legacy homepage links.
   const p = posePackageById.get(id);
   if (!p || !serviceSelect) return false;
   serviceSelect.value = p.category;
@@ -273,7 +272,7 @@ form?.addEventListener("submit", async (e) => {
   if (!goal || !budget || !result || !inquire) return;
   const options = {
     prints: {low:['Photobooth 4R','₱2,999 · 2 hours'],mid:['Photobooth Strip','₱3,499 · 2 hours'],high:['Signature Booth','₱4,999 · 2 hours; one layout']},
-    keychains: {low:['Keychain Photobooth','₱5,499 · 2 hours; above selected budget'],mid:['Keychain Photobooth','₱5,499 · 2 hours'],high:['Keychain Photobooth','₱5,499 · 2 hours; extension +₱2,000/hour']},
+    keychains: {low:['Keychain Photobooth','₱7,999 · 2 hours; above selected budget'],mid:['Keychain Photobooth','₱7,999 · 2 hours; unlimited keychains'],high:['Keychain Photobooth','₱7,999 · 2 hours; extension +₱3,000/hour']},
     roaming: {low:['Photoman Unlimited','₱4,999 · 2 hours'],mid:['Photoman Unlimited','₱4,999 · optional Video Guestbook +₱1,000'],high:['Photoman Premium','₱7,499 · 2 hours']},
     coverage: {low:['Photobooth 4R','₱2,999 · add Event Photography +₱2,500'],mid:['Photobooth Strip','₱3,499 · add Event Photography +₱2,500'],high:['Signature Booth','₱4,999 · add Event Photography +₱2,500']},
     video: {low:['360 Package','₱12,000 · 3 hours'],mid:['360 Package','₱12,000 · 3 hours'],high:['360 Package','₱12,000 · 3 hours']}
@@ -344,8 +343,8 @@ document.querySelectorAll('a[href*="m.me/"], a[href*="facebook.com/pose.photoboo
     const isSignature = selected === 'Signature Booth';
     const isPolaroid = selected === 'Photobooth Polaroid' || (isSignature && signatureFormat.value === 'Polaroid');
     const isKeychain = selected === 'Keychain Photobooth';
-    const standardMagnetEligible = isKeychain || (isClassic && !selected.startsWith('Strip ')) || isSignature || selected === 'Studio Promo' || selected === 'AI Premium';
-    const standardMagnetRate = isKeychain ? 300 : selected === 'Studio Promo' ? 1000 : isPolaroid || selected === 'AI Premium' ? 1000 : 500;
+    const standardMagnetEligible = isKeychain || (isClassic && !selected.startsWith('Strip ')) || isSignature || selected === 'Studio Promo' || selected === 'AI Photobooth';
+    const standardMagnetRate = isKeychain ? 500 : selected === 'Studio Promo' ? 1000 : isPolaroid || selected === 'AI Photobooth' ? 1000 : 500;
     const standardMagnetLabel = selected === 'Studio Promo' ? '₱1,000 per 50 prints' : `₱${standardMagnetRate.toLocaleString('en-PH')} per booked hour`;
     $('standardMagnetPrice').textContent = standardMagnetLabel + (isKeychain ? ' (strip only)' : '');
     const setAvailable = (input, available) => {input.disabled = !available; if(!available) input.checked = false;};
@@ -386,7 +385,7 @@ document.querySelectorAll('a[href*="m.me/"], a[href*="facebook.com/pose.photoboo
     if (opt.enclosure.checked) {total += 5000; additions.push('360 LED enclosure: +₱5,000');}
     if (opt.magnets.checked) {total += 1000; additions.push('Photoman magnets / 50 prints: +₱1,000');}
     if (opt.standardMagnet.checked) {
-      const bookedHours = (selected === 'AI Premium' ? 3 : 2) + (Number(hours.value) || 0);
+      const bookedHours = (selected === 'AI Photobooth' ? 3 : 2) + (Number(hours.value) || 0);
       const magnetCharge = selected === 'Studio Promo' ? 1000 : standardMagnetRate * bookedHours;
       total += magnetCharge;
       additions.push(`Magnet upgrade${isKeychain ? " (strip only)" : ""} (${selected === 'Studio Promo' ? '50 prints' : bookedHours + ' booked hours'}): +${format(magnetCharge)}`);
