@@ -65,9 +65,9 @@ const POSE_PACKAGES = [
   ['Signature Booth', 'Signature Photobooth', 4999, 1500, 'Signature Photobooth · ₱4,999'],
   ['Photoman Unlimited', 'Photoman', 4999, 1500, 'Photoman Unlimited · ₱4,999'],
   ['Photoman Premium', 'Photoman', 7499, 2000, 'Photoman Premium · ₱7,499'],
-  ['360 Package', '360 Video Booth', 12000, 2000, '360 Video Booth · ₱12,000'],
+  ['360 Package', '360 Video Booth', 14999, 3000, '360 Video Booth · 3 hours · ₱14,999'],
   ['Keychain Photobooth', 'Keychain Photobooth', 7999, 3000, 'Keychain Photobooth · ₱7,999'],
-  ['Trading Card Photobooth', 'Trading Card Photobooth', 9999, 2000, 'Trading Card Photobooth · ₱9,999'],
+  ['Trading Card Photobooth', 'Trading Card Photobooth', 12999, 2000, 'Trading Card Photobooth · 3 hours · Unlimited sessions · ₱12,999'],
   ['Studio Promo', 'On-site Photo Studio', 9999, 1500, 'On-site Photo Studio · ₱9,999'],
   ['AI Photobooth', 'AI Photobooth', 24999, 5000, 'AI Photobooth · 3 hours · Unlimited AI sessions · ₱24,999'],
   ['Help Me Choose', 'Not sure yet', null, null, 'Help me choose a package']
@@ -275,7 +275,7 @@ form?.addEventListener("submit", async (e) => {
     keychains: {low:['Keychain Photobooth','₱7,999 · 2 hours; above selected budget'],mid:['Keychain Photobooth','₱7,999 · 2 hours; unlimited keychains'],high:['Keychain Photobooth','₱7,999 · 2 hours; extension +₱3,000/hour']},
     roaming: {low:['Photoman Unlimited','₱4,999 · 2 hours'],mid:['Photoman Unlimited','₱4,999 · optional Video Guestbook +₱1,000'],high:['Photoman Premium','₱7,499 · 2 hours']},
     coverage: {low:['Photobooth 4R','₱2,999 · add Event Photography +₱2,500'],mid:['Photobooth Strip','₱3,499 · add Event Photography +₱2,500'],high:['Signature Booth','₱4,999 · add Event Photography +₱2,500']},
-    video: {low:['360 Package','₱12,000 · 3 hours'],mid:['360 Package','₱12,000 · 3 hours'],high:['360 Package','₱12,000 · 3 hours']}
+    video: {low:['360 Package','₱14,999 · 3 hours; above selected budget'],mid:['360 Package','₱14,999 · 3 hours; above selected budget'],high:['360 Package','₱14,999 · 3 hours']}
   };
   const update = () => {
     const [name, detail] = options[goal.value][budget.value];

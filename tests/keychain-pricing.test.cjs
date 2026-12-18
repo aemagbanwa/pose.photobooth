@@ -95,3 +95,60 @@ assert.match(nodes.quoteHourRate.textContent,/₱5,000/);
 assert.equal(nodes.addonStandardMagnet.disabled,false);
 assert.match(html,/<h3>AI Photobooth<\/h3>\s*<p class="price">₱24,999<\/p>/);
 console.log('PASS: unlimited AI package, 3–6 hour estimates, magnet totals, legacy link, public price and inquiry fields.');
+
+// V4.11: unlimited Trading Card Photobooth, three-hour base and unchanged extras.
+const trading = vm.runInContext("posePackageById.get('Trading Card Photobooth')",ctx);
+assert.equal(trading.price,12999);
+assert.equal(trading.extraHourRate,2000);
+assert.match(trading.label,/Unlimited sessions/);
+assert.doesNotMatch(html,/up to 75 (?:finished|personalized|trading|laminated) cards|capped at 75 finished cards/i);
+assert.match(html,/<h3>Trading Card Photobooth<\/h3>\s*<p class="price">₱12,999<\/p>/);
+assert.equal((html.match(/data-package="Trading Card Photobooth"/g)||[]).length,2);
+nodes.packageSelect.value='Trading Card Photobooth';
+for(let i=0;i<4;i++){
+  nodes.quoteExtraHours.value=String(i);
+  nodes.packageSelect.dispatch();
+  const price='₱'+(12999+i*2000).toLocaleString('en-PH');
+  assert.equal(nodes.quoteTotal.textContent,price);
+  assert.equal(nodes.quoteEstimateField.value,price);
+  assert.equal(nodes.quoteExtraHoursField.value,String(i));
+}
+assert.equal(nodes.addonStandardMagnet.disabled,true);
+assert.match(nodes.quoteHourRate.textContent,/₱2,000/);
+assert.deepEqual(fs.readFileSync(path.join(root,'assets/images/trading-card-photobooth.webp')),fs.readFileSync(path.join(root,'assets/images/trading-card-highlight-generated.webp')));
+console.log('PASS: unlimited trading card pricing, extensions, inquiry estimates and removal of outdated poster.');
+
+// V4.12: 360 Video Booth new base and extension, enclosure per booking.
+const booth360=vm.runInContext("posePackageById.get('360 Package')",ctx);
+assert.equal(booth360.price,14999);
+assert.equal(booth360.extraHourRate,3000);
+assert.doesNotMatch(html,/₱12,000/);
+assert.match(html,/<h3>360 Package<\/h3>\s*<p class="price">₱14,999<\/p>/);
+nodes.finderGoal.value='video';
+for(const budget of ['low','mid','high']){
+  nodes.finderBudget.value=budget; nodes.finderBudget.dispatch();
+  assert.match(nodes.finderResult.querySelector('span').textContent,/₱14,999/);
+  assert.equal(nodes.finderInquire.dataset.package,'360 Package');
+  assert.equal(nodes.finderInquire.dataset.service,'360 Video Booth');
+}
+nodes.packageSelect.value='360 Package';
+const standard360=['₱14,999','₱17,999','₱20,999','₱23,999'];
+const enclosure360=['₱19,999','₱22,999','₱25,999','₱28,999'];
+for(let i=0;i<4;i++){
+  nodes.quoteExtraHours.value=String(i);
+  nodes.addonEnclosure.checked=false; nodes.packageSelect.dispatch();
+  assert.equal(nodes.quoteTotal.textContent,standard360[i]);
+  assert.equal(nodes.quoteEstimateField.value,standard360[i]);
+  assert.equal(nodes.quoteExtraHoursField.value,String(i));
+  nodes.addonEnclosure.checked=true; nodes.addonEnclosure.dispatch();
+  assert.equal(nodes.quoteTotal.textContent,enclosure360[i]);
+  assert.equal(nodes.quoteEstimateField.value,enclosure360[i]);
+  assert.match(nodes.quoteAddonsField.value,/360 LED enclosure.*₱5,000/);
+}
+assert.equal(nodes.addonEnclosure.disabled,false);
+assert.match(nodes.quoteHourRate.textContent,/₱3,000/);
+nodes.packageSelect.value='Keychain Photobooth';
+nodes.quoteExtraHours.value='0'; nodes.packageSelect.dispatch();
+assert.equal(nodes.addonEnclosure.checked,false);
+assert.equal(nodes.quoteTotal.textContent,'₱7,999');
+console.log('PASS: 360 finder, 3–6 hours, enclosure, inquiry fields, and no enclosure charge after switching packages.');
